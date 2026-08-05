@@ -1,0 +1,15 @@
+CÀI ĐẶT WEBREQUEST MT5
+
+1. Deploy web lên Railway và lấy domain HTTPS.
+2. MT5 -> Tools -> Options -> Expert Advisors.
+3. Bật Allow WebRequest for listed URL.
+4. Thêm đúng phần origin, ví dụ:
+   https://your-app.up.railway.app
+5. Inputs EA:
+   InpEnableWebDashboard = true
+   InpWebBaseUrl = https://your-app.up.railway.app
+   InpWebApiKey = giá trị EA_API_KEY trên Railway
+   InpWebTimezone = Asia/Taipei
+   InpWebSendIntervalSeconds = 10
+
+Lưu ý: WebRequest không chạy trong Strategy Tester. Test web bằng tài khoản demo/live trên chart.

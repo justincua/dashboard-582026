@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b0f">
+  <title>JustinCuaX XAUUSD</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <section id="loginView" class="login-shell">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">JCX</div>
+      <p class="eyebrow">PRIVATE TRADING SYSTEM</p>
+      <h1>JustinCuaX XAUUSD</h1>
+      <p class="muted">Đăng nhập để xem danh mục, lợi nhuận và dữ liệu EA theo thời gian thực.</p>
+      <label>Tài khoản<input id="username" autocomplete="username" value="admin" required></label>
+      <label>Mật khẩu<input id="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="primary">Đăng nhập</button>
+      <p id="loginError" class="error"></p>
+    </form>
+  </section>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark small">JCX</div><div><strong>JustinCuaX</strong><span>XAUUSD Control</span></div></div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="overview">Tổng quan</button>
+        <button class="nav-item" data-page="baskets">Các giỏ</button>
+        <button class="nav-item" data-page="positions">Vị thế</button>
+        <button class="nav-item" data-page="deals">Lịch sử lệnh</button>
+        <button class="nav-item" data-page="reports">Báo cáo ngày</button>
+        <button class="nav-item" data-page="json">JSON trực tiếp</button>
+      </nav>
+      <div class="sidebar-bottom"><button id="logoutBtn" class="ghost">Đăng xuất</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">REALTIME PORTFOLIO</p><h2 id="pageTitle">Tổng quan</h2></div>
+        <div class="toolbar">
+          <select id="terminalSelect"></select>
+          <div id="onlineBadge" class="status-badge offline"><span></span><b>Đang kết nối</b></div>
+          <button id="menuBtn" class="menu-btn">Menu</button>
+        </div>
+      </header>
+
+      <section id="page-overview" class="page active">
+        <div id="metrics" class="metric-grid"></div>
+        <div class="grid-2">
+          <article class="panel chart-panel"><div class="panel-head"><div><p class="eyebrow">EQUITY CURVE</p><h3>Vốn và tài sản</h3></div><select id="equityRange"><option value="24">24 giờ</option><option value="168" selected>7 ngày</option><option value="720">30 ngày</option></select></div><div id="equityChart" class="chart"></div></article>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">CURRENT SYSTEM</p><h3>Trạng thái EA</h3></div></div><div id="systemStatus" class="status-list"></div></article>
+        </div>
+        <div class="grid-2">
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">DAILY PERFORMANCE</p><h3>PNL theo ngày</h3></div></div><div id="dailyChart" class="bar-chart"></div></article>
+          <article class="panel"><div class="panel-head"><div><p class="eyebrow">MONTHLY PERFORMANCE</p><h3>PNL theo tháng</h3></div></div><div id="monthlyTable"></div></article>
+        </div>
+      </section>
+
+      <section id="page-baskets" class="page"><article class="panel"><div class="panel-head"><div><p class="eyebrow">ACTIVE BASKETS</p><h3>Giỏ đang chạy</h3></div><span id="basketTotal" class="tag"></span></div><div class="table-wrap"><table><thead><tr><th>Basket ID</th><th>Hướng</th><th>Cấp</th><th>Tổng lot</th><th>P/L</th><th>TP tiền</th><th>Cấp kế</th><th>Giá kích hoạt</th></tr></thead><tbody id="basketRows"></tbody></table></div></article></section>
+      <section id="page-positions" class="page"><article class="panel"><div class="panel-head"><div><p class="eyebrow">OPEN POSITIONS</p><h3>Vị thế hiện tại</h3></div><span id="positionTotal" class="tag"></span></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Basket</th><th>Cấp</th><th>Hướng</th><th>Lot</th><th>Giá vào</th><th>Giá hiện tại</th><th>SL</th><th>P/L</th></tr></thead><tbody id="positionRows"></tbody></table></div></article></section>
+      <section id="page-deals" class="page"><article class="panel"><div class="panel-head"><div><p class="eyebrow">DEAL HISTORY</p><h3>Lịch sử giao dịch</h3></div><button id="exportCsv" class="secondary">Xuất CSV</button></div><div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Deal</th><th>Basket</th><th>Loại</th><th>Vào/Ra</th><th>Lot</th><th>Giá</th><th>Lợi nhuận ròng</th></tr></thead><tbody id="dealRows"></tbody></table></div></article></section>
+      <section id="page-reports" class="page"><article class="panel"><div class="panel-head"><div><p class="eyebrow">DAILY JSON ARCHIVE</p><h3>Báo cáo lưu theo ngày</h3></div></div><div class="table-wrap"><table><thead><tr><th>Ngày</th><th>PNL ròng</th><th>Gross profit</th><th>Gross loss</th><th>Win rate</th><th>Max DD</th><th>Lệnh đóng</th><th>Tải JSON</th></tr></thead><tbody id="reportRows"></tbody></table></div></article></section>
+      <section id="page-json" class="page"><article class="panel"><div class="panel-head"><div><p class="eyebrow">LATEST PAYLOAD</p><h3>Dữ liệu JSON trực tiếp từ EA</h3></div><button id="copyJson" class="secondary">Sao chép JSON</button></div><pre id="jsonViewer">Đang tải...</pre></article></section>
+    </main>
+  </div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

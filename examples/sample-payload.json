@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "event_id": "demo-26080101-1722860000000",
+  "captured_at": "2026-08-05T13:00:00Z",
+  "server_time": "2026-08-05T13:00:00Z",
+  "terminal": {
+    "terminal_id": "123456-26080101-XAUUSDm",
+    "account_login": 123456,
+    "account_name": "Demo",
+    "broker": "Broker",
+    "server_name": "Broker-Demo",
+    "symbol": "XAUUSDm",
+    "magic": 26080101,
+    "ea_name": "JustinCuaX XAUUSD",
+    "ea_version": "4.00",
+    "timezone": "Asia/Taipei"
+  },
+  "account": {
+    "currency": "USD",
+    "leverage": 500,
+    "balance": 10000,
+    "equity": 9980,
+    "margin": 120,
+    "free_margin": 9860,
+    "margin_level": 8316.67,
+    "floating_pnl": -20,
+    "realized_today": 12.5
+  },
+  "market": {
+    "bid": 2410.21,
+    "ask": 2410.36,
+    "spread": 0.15
+  },
+  "signals": {
+    "combined": "BÁN",
+    "m1": {
+      "direction": "BÁN",
+      "rsi": 42.1
+    },
+    "m5": {
+      "direction": "BÁN",
+      "rsi": 44.2
+    }
+  },
+  "risk": {
+    "drawdown_pct": 0.2,
+    "safe_buy_orders": 6,
+    "safe_sell_orders": 6,
+    "stopout_up": 2600,
+    "stopout_down": 2200
+  },
+  "strategy": {
+    "paused": false,
+    "emergency": false,
+    "base_lot": 0.01,
+    "max_orders": 6,
+    "basket_profit_target": 5
+  },
+  "baskets": [],
+  "positions": [],
+  "deals": []
+}

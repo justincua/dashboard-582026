@@ -1,0 +1,10 @@
+JustinCuaX XAUUSD v4.00
+
+- Tích hợp Railway Web Dashboard qua HTTPS WebRequest.
+- Gửi account, market, M1/M5 signal, risk, baskets, positions và deal history dạng JSON.
+- Mỗi deal có khóa idempotent theo deal_ticket, không nhân đôi PNL.
+- PostgreSQL lưu dữ liệu chính; Railway Volume /data lưu JSON từng ngày.
+- Dashboard realtime responsive: balance, equity, floating, PNL ngày/tháng/toàn kỳ, DD, giỏ, lệnh, history.
+- API JSON raw, export CSV, tải file JSON theo ngày.
+- Daily report atomic và tự cập nhật; migration không DROP dữ liệu.
+- Đăng nhập admin, API key EA, rate limit, healthcheck, SSE realtime.

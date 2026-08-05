@@ -1,0 +1,21 @@
+{
+  "name": "justincuax-xauusd-dashboard",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dashboard Railway cho EA JustinCuaX XAUUSD: realtime, PnL, lịch sử, JSON hằng ngày và lưu trữ bền vững.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/migrate.js",
+    "daily-report": "node scripts/create-daily-report.js",
+    "check": "node --check src/server.js && node --check src/db.js && node --check src/reporting.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.3"
+  }
+}
