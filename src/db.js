@@ -6,12 +6,31 @@ import { fileURLToPath } from 'node:url';
 const { Pool } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+function resolveSslConfig() {
+  const mode = String(process.env.PG_SSL_MODE || 'auto').toLowerCase();
+  if (['disable', 'false', 'off', '0'].includes(mode)) return false;
+  if (['require', 'true', 'on', '1'].includes(mode)) return { rejectUnauthorized: false };
+
+  try {
+    const url = new URL(process.env.DATABASE_URL || '');
+    const sslMode = String(url.searchParams.get('sslmode') || '').toLowerCase();
+    if (['require', 'verify-ca', 'verify-full'].includes(sslMode)) return { rejectUnauthorized: false };
+    if (sslMode === 'disable') return false;
+    // Railway private network không cần ép SSL; public URL nên dùng SSL.
+    if (url.hostname.endsWith('.railway.internal')) return false;
+    if (url.hostname) return { rejectUnauthorized: false };
+  } catch {
+    // DATABASE_URL thiếu/sai sẽ được vòng retry trong server.js ghi rõ vào log.
+  }
+  return false;
+}
+
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  ssl: resolveSslConfig(),
   max: Number(process.env.PG_POOL_MAX || 12),
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 10_000,
+  connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || 10_000),
 });
 
 pool.on('error', (error) => {

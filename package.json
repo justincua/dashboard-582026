@@ -1,6 +1,6 @@
 {
   "name": "justincuax-xauusd-dashboard",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "private": true,
   "type": "module",
   "description": "Dashboard Railway cho EA JustinCuaX XAUUSD: realtime, PnL, lịch sử, JSON hằng ngày và lưu trữ bền vững.",

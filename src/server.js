@@ -15,6 +15,10 @@ const snapshotMinIntervalMs = Number(process.env.SNAPSHOT_MIN_INTERVAL_MS || 400
 const sseClients = new Map();
 const lastSnapshotAt = new Map();
 const lastReportKickAt = new Map();
+let databaseReady = false;
+let databaseStatus = 'STARTING';
+let lastDatabaseError = '';
+let databaseAttempt = 0;
 
 if (String(process.env.TRUST_PROXY || '1') === '1') app.set('trust proxy', 1);
 app.disable('x-powered-by');
@@ -78,12 +82,38 @@ function emit(terminalId, event, payload) {
   for (const response of clients) response.write(line);
 }
 
-app.get('/healthz', async (_req, res) => {
+// Liveness: Railway chỉ cần biết tiến trình web đã mở đúng PORT.
+// Không phụ thuộc PostgreSQL để tránh deploy thất bại khi DB khởi động chậm.
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({
+    ok: true,
+    service: 'JustinCuaX XAUUSD Dashboard',
+    time: new Date().toISOString(),
+    database_ready: databaseReady,
+    database_status: databaseStatus,
+    database_attempt: databaseAttempt,
+  });
+});
+
+// Readiness: dùng để kiểm tra riêng PostgreSQL và migration.
+app.get('/readyz', async (_req, res) => {
+  if (!databaseReady) {
+    return res.status(503).json({
+      ok: false,
+      database_ready: false,
+      database_status: databaseStatus,
+      database_attempt: databaseAttempt,
+      error: lastDatabaseError || 'DATABASE_NOT_READY',
+    });
+  }
   try {
     await pool.query('SELECT 1');
-    res.json({ ok: true, service: 'JustinCuaX XAUUSD Dashboard', time: new Date().toISOString() });
+    return res.json({ ok: true, database_ready: true, time: new Date().toISOString() });
   } catch (error) {
-    res.status(503).json({ ok: false, error: error.message });
+    databaseReady = false;
+    databaseStatus = 'DISCONNECTED';
+    lastDatabaseError = String(error?.message || error).slice(0, 500);
+    return res.status(503).json({ ok: false, database_ready: false, error: lastDatabaseError });
   }
 });
 
@@ -106,6 +136,20 @@ app.post('/api/v1/auth/logout', (_req, res) => {
   res.json({ ok: true });
 });
 app.get('/api/v1/auth/me', requireAdmin, (req, res) => res.json({ ok: true, username: req.admin.username }));
+
+// Các API dữ liệu chỉ hoạt động sau khi PostgreSQL sẵn sàng.
+app.use('/api/v1', (req, res, next) => {
+  if (req.path.startsWith('/auth/')) return next();
+  if (!databaseReady) {
+    return res.status(503).json({
+      ok: false,
+      error: 'DATABASE_NOT_READY',
+      database_status: databaseStatus,
+      database_attempt: databaseAttempt,
+    });
+  }
+  next();
+});
 
 app.post('/api/v1/ingest/snapshot', ingestLimiter, requireEaKey, async (req, res) => {
   const payload = req.body || {};
@@ -386,17 +430,67 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ ok: false, error: 'INTERNAL_SERVER_ERROR' });
 });
 
-await migrate();
-app.listen(port, '0.0.0.0', () => console.log(`[server] listening on :${port}`));
+const server = app.listen(port, '0.0.0.0', () => {
+  console.log(`[server] listening on 0.0.0.0:${port}`);
+  console.log('[health] liveness endpoint: /healthz');
+  console.log('[health] database readiness endpoint: /readyz');
+});
 
-setTimeout(() => refreshCurrentReports().catch(console.error), 5000);
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function initializeDatabaseWithRetry() {
+  if (!process.env.DATABASE_URL) {
+    databaseStatus = 'MISSING_DATABASE_URL';
+    lastDatabaseError = 'Biến DATABASE_URL chưa được khai báo trong service web.';
+    console.error('[database] DATABASE_URL is missing. Add a reference variable from the PostgreSQL service.');
+  }
+
+  while (!databaseReady) {
+    databaseAttempt += 1;
+    databaseStatus = 'CONNECTING';
+    try {
+      await migrate();
+      await pool.query('SELECT 1');
+      databaseReady = true;
+      databaseStatus = 'READY';
+      lastDatabaseError = '';
+      console.log(`[database] ready after attempt ${databaseAttempt}`);
+      break;
+    } catch (error) {
+      databaseReady = false;
+      databaseStatus = 'RETRYING';
+      lastDatabaseError = String(error?.message || error).slice(0, 500);
+      const delayMs = Math.min(30_000, 1_000 * (2 ** Math.min(databaseAttempt - 1, 5)));
+      console.error(`[database] attempt ${databaseAttempt} failed: ${lastDatabaseError}`);
+      console.error(`[database] retrying in ${Math.round(delayMs / 1000)}s`);
+      await wait(delayMs);
+    }
+  }
+}
+
+initializeDatabaseWithRetry().catch((error) => {
+  databaseStatus = 'FAILED';
+  lastDatabaseError = String(error?.message || error).slice(0, 500);
+  console.error('[database] fatal initialization error', error);
+});
+
+setTimeout(() => {
+  if (databaseReady) refreshCurrentReports().catch(console.error);
+}, 5000);
 const reportMinutes = Math.max(5, Number(process.env.REPORT_REFRESH_MINUTES || 15));
-setInterval(() => refreshCurrentReports().catch(console.error), reportMinutes * 60_000).unref();
-setInterval(() => cleanupOldJsonFiles().catch(console.error), 12 * 3600_000).unref();
+setInterval(() => {
+  if (databaseReady) refreshCurrentReports().catch(console.error);
+}, reportMinutes * 60_000).unref();
+setInterval(() => {
+  if (databaseReady) cleanupOldJsonFiles().catch(console.error);
+}, 12 * 3600_000).unref();
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, async () => {
     console.log(`[server] ${signal}, shutting down`);
+    server.close();
     await pool.end();
     process.exit(0);
   });

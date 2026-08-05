@@ -1,0 +1,9 @@
+JustinCuaX XAUUSD Railway Dashboard v4.01
+
+- Fix Railway Healthcheck failure khi PostgreSQL khởi động chậm hoặc DATABASE_URL chưa sẵn sàng.
+- Tách liveness /healthz và database readiness /readyz.
+- Mở HTTP server trước, migration chạy nền với retry.
+- API dữ liệu bị chặn an toàn tới khi DB READY.
+- Tự nhận biết SSL private/public PostgreSQL.
+- Tăng healthcheckTimeout lên 60 giây.
+- Không thay đổi schema, không xóa PostgreSQL, không xóa file JSON hoặc Volume.
